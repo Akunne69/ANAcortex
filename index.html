@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ANAcortex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F8F6;--surface:#FFFFFF;--text:#16211D;--muted:#5B6B65;--line:#DDE4E0;--brand:#0F6E56;--soft:#E1F5EE;--on:#FFFFFF;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1613;--surface:#16211D;--text:#EAF1EE;--muted:#9AB0A8;--line:#27372F;--brand:#2BB58C;--soft:#173A30;--on:#06201A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1613;--surface:#16211D;--text:#EAF1EE;--muted:#9AB0A8;--line:#27372F;--brand:#2BB58C;--soft:#173A30;--on:#06201A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--surface);border-bottom:1px solid var(--line);z-index:9;padding:10px 16px}
+.bar{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;cursor:pointer;color:var(--text);text-decoration:none}
+.brand b{color:var(--brand)}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{padding:6px 10px;border-radius:8px;font-size:14px;color:var(--muted);text-decoration:none}
+nav a.on,nav a:hover{background:var(--soft);color:var(--brand)}
+main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px}
+h2{font-size:18px;margin:24px 0 10px}
+p{margin:0 0 12px}
+.muted{color:var(--muted);font-size:14px}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:15px;margin:14px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;display:block;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--brand)}
+.card h3{margin:0 0 4px;font-size:16px}
+.hero{background:var(--soft);border-radius:14px;padding:20px;margin-bottom:8px}
+.btn{display:inline-block;background:var(--brand);color:var(--on);border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none}
+.topic{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.topic h3{margin:0 0 8px;font-size:16px}
+.vid{flex-wrap:wrap;display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 11px;border-radius:8px;background:var(--bg);margin-top:6px;color:inherit;text-decoration:none;font-size:14px}
+.vid:hover{outline:1px solid var(--brand)}
+.player{aspect-ratio:16/9;width:100%;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#cfd8d4;text-align:center;padding:16px}
+.player iframe{width:100%;height:100%;border:0}
+.crumb{font-size:14px;color:var(--brand);cursor:pointer;display:inline-block;margin-bottom:10px;text-decoration:none}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:15px}
+.ok{background:var(--soft);color:var(--brand);padding:10px 12px;border-radius:10px;margin-top:12px;font-size:14px}
+.pill{font-size:12px;background:var(--soft);color:var(--brand);border-radius:99px;padding:2px 9px}
+#splash{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;cursor:pointer;transition:opacity .6s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{width:min(46vw,200px);height:auto;animation:pop .9s ease both}
+#splash .w{font-size:clamp(28px,6vw,44px);font-weight:600;animation:rise .9s .3s ease both}
+#splash .w b{color:var(--brand)}
+#splash .t{color:var(--muted);font-size:clamp(14px,2.4vw,18px);animation:rise .9s .6s ease both}
+#splash .bar2{width:120px;height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+#splash .bar2 i{display:block;height:100%;width:0;background:var(--brand);animation:load 2.8s linear forwards}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes load{to{width:100%}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .bar2 i{width:100%}}
+img,svg,iframe{max-width:100%}
+@media (min-width:700px){header{padding:12px 28px}main{padding:28px 28px 64px}h1{font-size:32px}h2{font-size:20px}.hero{padding:32px}.hero p{font-size:17px;max-width:560px}nav a{font-size:15px;padding:7px 14px}}
+@media (min-width:1024px){.bar,main{max-width:1120px}.grid{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:40px}.topic{padding:18px}}
+@media (max-width:480px){nav{margin-left:0;width:100%}nav a{flex:1;text-align:center;padding:8px 4px}.btn{width:100%;text-align:center}.row{flex-direction:column}}
+
+.rule{background-color:#fff;background-image:repeating-linear-gradient(transparent 0 15px,#d5e3de 15px 16px)}
+.lhero{display:grid;gap:20px;align-items:center;padding:8px 0 28px;text-align:center}
+.lhero .row{justify-content:center}
+.lhero h1{font-size:clamp(30px,7vw,46px)}
+@media (min-width:800px){.lhero{grid-template-columns:1.1fr 1fr;text-align:left}.lhero .row{justify-content:flex-start}}
+.stage{position:relative;height:240px;display:flex;align-items:center;justify-content:center;perspective:900px}
+.book{position:relative;width:240px;height:160px;transform-style:preserve-3d;transform:rotateX(16deg)}
+.book .cov{position:absolute;inset:-8px;border-radius:10px;background:var(--brand);box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.book .lp,.book .pg{position:absolute;top:0;height:100%;width:50%;border:1px solid #c9d8d2;box-sizing:border-box}
+.book .lp{left:0;border-radius:6px 0 0 6px}
+.book .pg{left:50%;transform-origin:left center;border-radius:0 6px 6px 0;animation:flip 7s ease-in-out infinite}
+@keyframes flip{0%{transform:rotateY(0)}18%{transform:rotateY(-178deg)}82%{transform:rotateY(-178deg)}100%{transform:rotateY(0)}}
+.fl{position:absolute;font-weight:700;font-size:22px;color:var(--brand);opacity:0;animation:fl 6s ease-in infinite}
+@keyframes fl{0%{transform:translateY(40px);opacity:0}20%{opacity:.85}100%{transform:translateY(-120px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.book .pg,.fl{animation:none}.fl{opacity:.5}}
+.sec{margin-top:36px}
+.ghost{background:none;border:1px solid var(--brand);color:var(--brand)}
+.gb{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.narrow{max-width:420px}
+nav.out a:not(.keep){display:none!important}
+#trans{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;transition:opacity .6s ease}
+#trans.out{opacity:0}
+@keyframes flip2{from{transform:rotateY(0)}to{transform:rotateY(-178deg)}}
+.book.fast .pg{animation:flip2 .8s ease-in-out forwards}
+.strip{display:grid;gap:14px;grid-template-columns:repeat(2,1fr);background:var(--soft);border-radius:14px;padding:20px;margin-top:4px;text-align:center}
+.strip b{display:block;font-size:22px;color:var(--brand)}
+.strip span{font-size:14px;color:var(--muted)}
+.g3{display:grid;gap:12px;grid-template-columns:1fr}
+.g3 .card{cursor:default}
+.lvl{font-size:12px;background:var(--soft);color:var(--brand);border-radius:99px;padding:2px 9px;display:inline-block;margin-bottom:6px}
+.lfoot{margin-top:48px;padding:22px 0 8px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:14px}
+@media (min-width:700px){.g3{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:800px){.strip{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1000px){.g3{grid-template-columns:repeat(3,1fr)}.lhero{padding:36px 0 44px}.lhero p{font-size:18px;max-width:520px}.stage{height:360px}.book{transform:rotateX(16deg) scale(1.4)}.sec{margin-top:56px}}
+
+/* ---- v2 professional look ---- */
+:root{--bg:#F5F8F7;--surface:#FFFFFF;--text:#0E1F1A;--muted:#566862;--line:#D9E3DF;--brand:#0F6E56;--soft:#E3F3EE;--on:#FFFFFF;--deep:#0A4F3E;--shadow:0 1px 2px rgba(14,31,26,.06),0 10px 26px -14px rgba(14,31,26,.22)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1411;--surface:#121D19;--text:#E8F1EE;--muted:#93A9A1;--line:#223630;--brand:#34C29A;--soft:#143328;--on:#05201A;--deep:#7FE3C5;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--bg:#0B1411;--surface:#121D19;--text:#E8F1EE;--muted:#93A9A1;--line:#223630;--brand:#34C29A;--soft:#143328;--on:#05201A;--deep:#7FE3C5;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -14px rgba(0,0,0,.7)}
+body{font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;letter-spacing:-.015em}
+h1{font-size:clamp(28px,4.2vw,40px);font-weight:700;line-height:1.1}
+h2{font-size:20px;font-weight:600}
+h3{font-weight:600}
+main{padding-top:28px}
+::selection{background:var(--soft)}
+.btn{border-radius:10px;font-weight:600;padding:11px 18px}
+.btn:not(.ghost):not(.gb):hover{filter:brightness(.92)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input,select{border-radius:10px;padding:11px 13px;background:var(--surface)}
+.search{border-radius:12px;padding:13px 16px;margin:0 0 20px}
+.vid{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+.topic,details{border-radius:12px}
+.crumb{font-weight:500}
+.player{box-shadow:var(--shadow);border-radius:14px}
+.chead{margin:0 0 18px}.chead h1{margin:0 0 6px}
+.cgrid{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:640px){.cgrid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1000px){.cgrid{grid-template-columns:repeat(3,1fr)}}
+.cc{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--brand);border-radius:6px 14px 14px 6px;padding:18px;color:var(--text);text-decoration:none;min-height:150px;box-shadow:var(--shadow)}
+.cc svg{color:var(--brand)}
+.cc h3{margin:6px 0 0;font-size:19px}
+.cc:hover{border-color:var(--brand)}
+.cc>div:last-child{margin-top:auto!important}
+.cont{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px;color:var(--text);text-decoration:none}
+.ic{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.cont .ic{background:var(--brand);color:var(--on)}
+.tt{display:flex;flex-direction:column;min-width:0}.tt b{font-weight:600;font-size:15px}.tt small{color:var(--muted);font-size:13px}
+.mn{color:var(--muted);font-size:13px;white-space:nowrap}
+.req{display:flex;flex-direction:column;gap:2px;margin-top:18px;padding:16px 18px;border:1px dashed var(--brand);border-radius:12px;color:var(--text);text-decoration:none}
+.vr{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 12px;margin-top:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;color:var(--text);text-decoration:none}
+.vr:hover{border-color:var(--brand)}
+.vr.dn .ic{background:var(--brand);color:var(--on)}
+.vr.cur{border-color:var(--brand);background:var(--soft)}
+.tl{margin-left:4px}
+.tp{position:relative;padding:2px 0 22px 22px;border-left:2px solid var(--line);margin-left:6px}
+.tp::before{content:"";position:absolute;left:-8px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--brand);border:3px solid var(--bg)}
+.tp:last-child{border-left-color:transparent}
+.tp h3{margin:0 0 4px;font-size:17px}
+.phead{display:grid;gap:16px;margin:6px 0 26px}
+.phead h1{margin:0 0 6px}
+@media (min-width:700px){.phead{grid-template-columns:1fr 220px;align-items:end}}
+.prog{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.prog b{font-family:"Bricolage Grotesque",sans-serif;font-size:22px;margin-right:6px}.prog span{color:var(--muted);font-size:14px}
+.vwrap{display:grid;gap:24px}
+@media (min-width:960px){.vwrap{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.vside{position:sticky;top:96px}}
+.vside h3{margin:0 0 4px;font-size:16px}
+.g3 .card{border-radius:14px;padding:18px}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F6E56">
+<link rel="icon" href="anacortex-icon-192.png">
+<link rel="apple-touch-icon" href="anacortex-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div id="splash" role="presentation"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#0F6E56"/><path d="M18 36 Q50 22 82 36" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-linecap="round"/><path d="M18 64 Q50 78 82 64" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-linecap="round"/><text x="50" y="59" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">ANA</text></svg><div class="w">ana<b>cortex</b></div><div class="t">Learn from students who just passed it</div><div class="bar2"><i></i></div></div>
+<header><div class="bar">
+<a class="brand" href="#home"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#0F6E56"/><path d="M18 36 Q50 22 82 36" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-linecap="round"/><path d="M18 64 Q50 78 82 64" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-linecap="round"/><text x="50" y="59" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">ANA</text></svg><span>ana<b>cortex</b></span></a>
+<nav id="nav" class="out"><a href="#courses" data-r="courses">Courses</a><a href="#past-questions" data-r="past-questions">Past questions</a><a href="#teach" data-r="teach">Teach</a><a href="#dashboard" data-r="dashboard" id="dl" style="display:none">Dashboard</a><a href="#my-earnings" data-r="my-earnings" id="el" style="display:none">My earnings</a><a href="#about" data-r="about">About</a><a href="#signin" id="si" class="btn keep" style="padding:6px 14px;font-size:14px">Sign in</a><a href="#" id="sv" title="Preview as a student" aria-label="Preview as a student" style="display:none">👁</a><a href="#" id="tg" class="keep" aria-label="Switch light or dark mode">◐</a></nav>
+</div></header>
+<div id="sbn" style="display:none;background:var(--soft);color:var(--brand);padding:8px 16px;text-align:center;font-size:14px">Student view is on: you see what a student sees. <a href="#" id="sx" style="color:var(--brand);font-weight:600">Exit</a></div>
+<main id="app"><p class="muted">Loading…</p></main>
+
+<script>
+// ---- EDIT HERE: courses, topics and videos. Paste a YouTube link or ID into "yt" to show the video. ----
+var FB={apiKey:"AIzaSyD4YYLwQ8WXJ6lWCjQ9ECFHaNdtbcUyXcs",authDomain:"anacortex-3d934.firebaseapp.com",projectId:"anacortex-3d934",storageBucket:"anacortex-3d934.firebasestorage.app",messagingSenderId:"902787584011",appId:"1:902787584011:web:7d06997d9834fc2ccdf70e"};
+var ADMIN_EMAIL="akunneixva@gmail.com";
+var DATA=[
+{id:"thermodynamics",name:"Thermodynamics",topics:[]},
+{id:"signals-and-systems",name:"Signals and Systems",topics:[]},
+{id:"engineering-mathematics",name:"Engineering Mathematics",topics:[]},
+{id:"control-engineering",name:"Control Engineering",topics:[]}
+];
+var $=function(s){return document.querySelector(s)};
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function findVideo(id){for(var i=0;i<DATA.length;i++)for(var j=0;j<DATA[i].topics.length;j++)for(var k=0;k<DATA[i].topics[j].videos.length;k++){var v=DATA[i].topics[j].videos[k];if(v.id===id)return{v:v,c:DATA[i],t:DATA[i].topics[j],list:DATA[i].topics[j].videos,k:k}}return null}
+function ytId(s){var m=String(s||"").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(s||"")?s:"")}
+function vidRow(v){return '<a class="vr'+(isDone(v.id)?' dn':'')+'" href="#video-'+v.id+'"><span class="ic">'+(isDone(v.id)?'✓':'▶')+'</span><span class="tt"><b>'+esc(v.title)+'</b><small>'+esc(v.by)+'</small></span><span class="mn">'+v.mins+' min</span></a>'}function home(q){
+ q=(q||"").toLowerCase();
+ var h='<div class="chead"><h1>Your courses</h1><p class="muted">Pick a course, then a topic. Every video is under 20 minutes.</p></div>';
+ var lv=!q&&ls("ana-last")?findVideo(ls("ana-last")):null;
+ if(lv)h+='<a class="cont" href="#video-'+lv.v.id+'"><span class="ic">▶</span><span class="tt"><small>Continue watching</small><b>'+esc(lv.t.name)+'</b><small>'+esc(lv.v.title)+' · '+esc(lv.c.name)+'</small></span><span class="mn">Resume →</span></a>';
+ h+='<input class="search" id="q" placeholder="Search a course or topic, e.g. root locus" value="'+esc(q)+'" aria-label="Search"><div id="res">';
+ if(q){var n=0;h+='<h2>Results</h2>';DATA.forEach(function(c){c.topics.forEach(function(t){if((t.name+" "+c.name).toLowerCase().indexOf(q)>-1){n++;h+='<div class="tp"><h3>'+esc(t.name)+' <span class="pill">'+esc(c.name)+'</span></h3>'+t.videos.map(vidRow).join("")+'</div>'}})});if(!n)h+='<p class="muted">Nothing found yet. Try another word, or request the course below.</p>';return h+'</div>'}
+ h+='<div class="cgrid">'+DATA.map(function(c){var n=0;c.topics.forEach(function(t){n+=t.videos.length});var p=courseProg(c);return '<a class="cc" href="#course-'+c.id+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg><h3>'+esc(c.name)+'</h3><span class="muted">'+c.topics.length+' topics · '+n+' videos'+(p.n?' · '+p.n+' done':'')+'</span>'+bar(p.n,n)+'</a>'}).join("")+'</div>';
+ h+='<a class="req" href="#request-topic"><b>Can’t find your course?</b><span class="muted">Request it and a creator can record it →</span></a>';
+ return h+'</div>'}function course(id){
+ var c=DATA.filter(function(x){return x.id===id})[0];if(!c)return home();
+ var p=courseProg(c);
+ return '<a class="crumb" href="#courses">← All courses</a><div class="phead"><div><h1>'+esc(c.name)+'</h1><p class="muted">Every video is under 20 minutes. Long topics are split into parts.</p></div><div class="prog"><b>'+p.n+' of '+p.t+'</b><span>videos done</span>'+bar(p.n,p.t)+'</div></div>'+(c.topics.length?'<div class="tl">'+c.topics.map(function(t){return '<div class="tp"><h3>'+esc(t.name)+'</h3>'+t.videos.map(vidRow).join("")+'</div>'}).join("")+'</div>':'<div class="topic"><h3>No videos yet</h3><p class="muted" style="margin:0">Creators are recording this course. Check back soon.</p></div>')}
+var PDFS=[],DBV={},REM={};
+function pdfBind(){var b=$("#pu");if(!b)return;b.onclick=function(){var t=$("#pt").value.trim(),o=$("#pr"),L=$("#pl").value.trim();if(!t||!L){o.innerHTML='<div class="ok">Add a title and paste the PDF link.</div>';return}
+ if(L.indexOf("https://")!==0){o.innerHTML='<div class="ok">The link must start with https://</div>';return}
+ var id="p"+Date.now(),d={course:$("#pc").value,title:t,url:L,by:CNAME||"Admin",uid:UID};
+ (ADMIN?DB.doc("pastq/"+id).set(d).then(function(){d.id=id;PDFS.push(d);render()}):DB.doc("pastqPending/"+id).set(d).then(function(){o.innerHTML='<div class="ok">Sent. The admin will approve it before students see it.</div>'})).catch(function(){o.innerHTML='<div class="ok">Could not save the link. Please try again.</div>'})}}
+var RA=false,RC=false,STU=false;
+function showSv(){var b=$("#sv");if(b&&(ADMIN||CREATOR||STU))b.style.display=""}
+function setStu(on){if(on&&!STU){RA=ADMIN;RC=CREATOR;ADMIN=false;CREATOR=false;STU=true}else if(!on&&STU){ADMIN=RA;CREATOR=RC;STU=false}
+ var dl=$("#dl"),el=$("#el");if(dl)dl.style.display=(!STU&&ADMIN)?"":"none";if(el)el.style.display=(!STU&&CREATOR)?"":"none";
+ $("#sbn").style.display=STU?"block":"none";if(location.hash.slice(1)==="dashboard"||location.hash.slice(1)==="my-earnings")location.hash="home";else render()}
+var MEM={};
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v));return v}catch(e){if(v===undefined)return MEM[k]||null;MEM[k]=v;return v}}
+function isDone(id){var d=ls("ana-done")||{};return !!d[id]}
+function setDone(id,on){var d=ls("ana-done")||{};if(on)d[id]=1;else delete d[id];ls("ana-done",d)}
+function courseProg(c){var n=0,t=0;c.topics.forEach(function(x){x.videos.forEach(function(v){t++;if(isDone(v.id))n++})});return{n:n,t:t}}
+function bar(n,t){return '<div style="height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px"><div style="height:100%;width:'+(t?Math.round(n/t*100):0)+'%;background:var(--brand)"></div></div>'}
+function vxBind(id){var f=findVideo(id);if(!f)return;ls("ana-last",id);
+ var d=document.createElement("div");d.className="topic";d.style.marginTop="16px";
+ d.innerHTML='<div class="row" style="margin-top:0"><button class="btn" id="dn"></button></div><p class="muted" style="margin:14px 0 6px">Was this video helpful?</p><div class="row" style="margin-top:0"><button class="btn" id="up" style="background:var(--muted)">👍 <span id="upn">0</span></button><button class="btn" id="dw" style="background:var(--muted)">👎 <span id="dwn">0</span></button></div><div id="rtm" class="muted"></div>';
+ (document.querySelector(".vmain")||$("#app")).appendChild(d);
+ var dn=$("#dn");function paint(){dn.textContent=isDone(id)?"✓ Done (tap to undo)":"Mark as done";dn.style.background=isDone(id)?"var(--muted)":"var(--brand)"}
+ paint();dn.onclick=function(){setDone(id,!isDone(id));paint()};
+ var tally=function(){if(!DB)return;DB.collection("ratings").where("vid","==",id).get().then(function(s){var u=0,w=0;s.docs.forEach(function(x){if(x.data().v>0)u++;else w++});if($("#upn")){$("#upn").textContent=u;$("#dwn").textContent=w}}).catch(function(){})};
+ tally();
+ var rate=function(v){if(!DB||!UID){$("#rtm").textContent="Sign in as an invited user to rate videos.";return}DB.doc("ratings/"+id+"_"+UID).set({vid:id,uid:UID,v:v}).then(function(){$("#rtm").textContent="Thanks for your feedback.";tally()}).catch(function(){$("#rtm").textContent="Could not save your rating."})};
+ $("#up").onclick=function(){rate(1)};$("#dw").onclick=function(){rate(-1)}}
+function bookHTML(d,fast){d=d||[1,.5,0];return '<div class="stage" aria-hidden="true"><span class="fl" style="left:10%;top:62%;animation-delay:0s">∑</span><span class="fl" style="left:84%;top:56%;animation-delay:1.5s">∫</span><span class="fl" style="left:24%;top:72%;animation-delay:3s">π</span><span class="fl" style="left:70%;top:70%;animation-delay:4.2s">ΔT</span><div class="book'+(fast?' fast':'')+'"><div class="cov"></div><div class="lp rule"></div><div class="pg rule" style="animation-delay:'+d[0]+'s"></div><div class="pg rule" style="animation-delay:'+d[1]+'s"></div><div class="pg rule" style="animation-delay:'+d[2]+'s"></div></div></div>'}
+function landing(){
+ var F=[["Short videos","Every video is under 20 minutes and covers one topic, so you can find exactly what you need."],["Taught by seniors","Students who just passed the course explain it in simple words, and every video is checked before it goes live."],["Past questions","Past question papers for each course as PDFs, so you know what to expect in the exam."],["Track your progress","Mark videos as done and see how far you are in each course."],["Request a course","Can’t find your course? Ask for it, and the most requested courses get recorded first."],["Phone or laptop","Made to work well on your phone, tablet, and laptop."]];
+ var C=[["200L","Thermodynamics"],["300L","Signals and Systems"],["300L","Engineering Mathematics"],["400L","Control Engineering"]];
+ var Q=[["Who makes the videos?","Seniors who have passed the course. The admin checks each video before students can watch it."],["How long are the videos?","Under 20 minutes. If a topic needs more time, it is split into Part 1, Part 2, and so on."],["Will there be past questions?","Yes. Past question papers are uploaded as PDFs for each course."],["What does it cost?","Watching is free while we test. Paid options may be added later."],["Which courses are ready?","We are starting with Mechatronics Engineering and adding more courses as creators upload videos."]];
+ return '<div class="lhero"><div><h1>Learn from students who just passed it.</h1><p>Short videos under 20 minutes, one topic at a time, taught by your seniors. Plus past questions and notes. Starting with Mechatronics Engineering.</p><div class="row"><a class="btn" href="#signup">Get started</a><a class="btn ghost" href="#signin">Sign in</a></div></div>'+bookHTML()+'</div>'
+ +'<div class="strip"><div><b>Under 20 min</b><span>every video</span></div><div><b>4 courses</b><span>to start with</span></div><div><b>Mechatronics</b><span>first department</span></div><div><b>Any device</b><span>phone, tablet, laptop</span></div></div>'
+ +'<div class="sec"><h2>Everything you need to study</h2><div class="g3">'+F.map(function(f){return '<div class="card"><h3>'+f[0]+'</h3><span class="muted">'+f[1]+'</span></div>'}).join("")+'</div></div>'
+ +'<div class="sec"><h2>Courses we are starting with</h2><div class="g3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'+C.map(function(c){return '<div class="card"><span class="lvl">'+c[0]+'</span><h3 style="margin:0">'+c[1]+'</h3></div>'}).join("")+'</div></div>'
+ +'<div class="sec"><h2>How it works</h2><div class="g3"><div class="card"><h3>1. Pick your course</h3><span class="muted">Find the course and the exact topic you are stuck on.</span></div><div class="card"><h3>2. Watch short videos</h3><span class="muted">Learn the topic in under 20 minutes from a senior who passed it.</span></div><div class="card"><h3>3. Practise past questions</h3><span class="muted">Open past question papers for your course before exams.</span></div></div></div>'
+ +'<div class="sec"><h2>Questions</h2>'+Q.map(function(q){return '<details><summary>'+q[0]+'</summary><p class="muted" style="margin:10px 0 0">'+q[1]+'</p></details>'}).join("")+'</div>'
+ +'<div class="sec hero" style="text-align:center"><h2 style="margin-top:0">Ready to start?</h2><div class="row" style="justify-content:center"><a class="btn" href="#signup-student">Sign up as a student</a><a class="btn ghost" href="#become-creator">Sign up as a creator</a><a class="btn ghost" href="#signin">Sign in</a></div></div>'
+ +'<div class="lfoot">ANAcortex · Built by students at the University of Nigeria, Nsukka</div>'}
+function enterSite(){ls("ana-in",1);var t=document.createElement("div");t.id="trans";t.innerHTML=bookHTML([.8,.4,0],1)+'<div style="font-size:26px;font-weight:600">Welcome to ana<b style="color:var(--brand)">cortex</b></div><div class="muted">Opening your courses…</div>';document.body.appendChild(t);setTimeout(function(){location.hash="courses";t.className="out"},2300);setTimeout(function(){t.remove()},2900)}
+function gbtn(){return '<button class="btn gb" id="agg">Continue with Google</button>'}
+function signin(){return '<h1>Sign in</h1><p class="muted">Welcome back.</p><div class="topic narrow">'+gbtn()+'<p class="muted" style="text-align:center;margin:12px 0">or use your email</p><label>Email</label><input id="ae" type="email"><label>Password</label><input id="ap" type="password"><p style="margin:8px 0 0"><a href="#" id="afg">Forgot password?</a></p><div class="row"><button class="btn" id="ago">Sign in</button></div><div id="am"></div><p class="muted" style="margin-top:14px">New here? <a href="#signup">Create an account</a></p></div>'}
+function signup(){return '<h1>Create your account</h1><p class="muted">Choose how you want to join.</p><div class="grid"><a class="card" href="#signup-student"><h3>I’m a student</h3><span class="muted">Watch videos and practise past questions.</span></a><a class="card" href="#become-creator"><h3>I’m a creator or teacher</h3><span class="muted">You need an invite code from the admin.</span></a></div><p class="muted" style="margin-top:14px">Already have an account? <a href="#signin">Sign in</a></p>'}
+function signupStu(){return '<a class="crumb" href="#signup">← Back</a><h1>Sign up as a student</h1><div class="topic narrow">'+gbtn()+'<p class="muted" style="text-align:center;margin:12px 0">or use your email</p><label>Your name</label><input id="an"><label>Email</label><input id="ae" type="email"><label>Password</label><input id="ap" type="password"><div class="row"><button class="btn" id="ago">Create account</button></div><div id="am"></div></div>'}
+function authMsg(e){var c=(e&&e.code)||"",m={"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with this email. Please sign up.","auth/email-already-in-use":"This email already has an account. Please sign in.","auth/weak-password":"Password must be at least 6 characters.","auth/invalid-email":"Please enter a valid email address.","auth/popup-closed-by-user":"Sign-in was cancelled.","auth/network-request-failed":"No internet connection. Please try again.","auth/too-many-requests":"Too many attempts. Please wait and try again."};return m[c]||("Something went wrong ("+(c||"unknown")+"). Please try again.")}
+function googleIn(){return AUTH.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+function authBind(){var m=$("#am"),signup=location.hash.slice(1)==="signup-student",fail=function(e){m.innerHTML='<div class="ok">'+esc(authMsg(e))+'</div>'},g=$("#agg"),b=$("#ago"),f=$("#afg");
+ if(g)g.onclick=function(){googleIn().then(enterSite).catch(fail)};
+ if(b)b.onclick=function(){var em=$("#ae").value.trim(),pw=$("#ap").value;if(!em||!pw){m.innerHTML='<div class="ok">Please enter your email and password.</div>';return}
+  if(signup){var n=$("#an").value.trim();if(!n){m.innerHTML='<div class="ok">Please enter your name.</div>';return}AUTH.createUserWithEmailAndPassword(em,pw).then(function(c){return c.user.updateProfile({displayName:n}).then(function(){c.user.sendEmailVerification().catch(function(){})})}).then(enterSite).catch(fail)}
+  else AUTH.signInWithEmailAndPassword(em,pw).then(enterSite).catch(fail)};
+ if(f)f.onclick=function(e){e.preventDefault();var em=$("#ae").value.trim();if(!em){m.innerHTML='<div class="ok">Type your email first, then tap Forgot password.</div>';return}AUTH.sendPasswordResetEmail(em).then(function(){m.innerHTML='<div class="ok">We sent a password reset link to '+esc(em)+'.</div>'}).catch(fail)}}
+function reqTopic(){return '<a class="crumb" href="#courses">← Courses</a><h1>Request a course</h1><p>Tell us which course you need videos for. The most requested courses decide what creators record next.</p><label>Course</label><input id="rc" placeholder="e.g. Control Engineering"><div class="row"><button class="btn" id="rb">Send request</button></div><div id="rr"></div>'}
+function reqBind(){var b=$("#rb");if(!b)return;b.onclick=function(){var cs=$("#rc").value.trim(),o=$("#rr");if(!cs){o.innerHTML='<div class="ok">Please type the course.</div>';return}
+ if(!DB||!UID){o.innerHTML='<div class="ok">Requests need sign-in. For now, email your request to akunneixva@gmail.com</div>';return}
+ var ref=DB.doc("topicreq/"+UID);ref.get().then(function(x){var l=x.exists?(x.data().list||[]):[];l.push({course:cs,t:Date.now()});return ref.set({uid:UID,list:l})}).then(function(){o.innerHTML='<div class="ok">Thanks! Your request was sent.</div>';$("#rc").value=""}).catch(function(){o.innerHTML='<div class="ok">Could not send. You may need Contributor access.</div>'})}}
+function tqLoad(){var el=$("#trq");if(!el)return;DB.collection("topicreq").get().then(function(s){var g={};s.docs.forEach(function(d){(d.data().list||[]).forEach(function(r){var k=String(r.course).toLowerCase().trim();g[k]=g[k]||{c:r.course,n:0};g[k].n++})});
+ var a=Object.keys(g).map(function(k){return g[k]}).sort(function(x,y){return y.n-x.n}),nm=function(id){var c=DATA.filter(function(x){return x.id===id})[0];return c?c.name:id};
+ el.innerHTML=a.length?a.map(function(x){return '<div class="vid"><span>'+esc(nm(x.c))+'</span><b>'+x.n+(x.n>1?' requests':' request')+'</b></div>'}).join(""):"No requests yet."}).catch(function(){el.textContent="Could not load."})}
+function earn(){if(!DB||!(CREATOR||ADMIN))return '<h1>My earnings</h1><p class="muted">This page is for approved creators.</p>';return '<h1>My earnings</h1><p class="muted">Month: '+MON+'. Worked out automatically from watch time.</p><div id="ern" class="muted">Loading…</div>'}
+function earnLoad(){var el=$("#ern");if(!el)return;
+ DB.doc("settings/payout").get().then(function(x){return x.exists?x.data():{}}).catch(function(){return{}}).then(function(st){
+ DB.collection("watch").get().then(function(s){var mon={},all={},tot=0;
+  s.docs.forEach(function(d){var x=d.data(),f=findVideo(x.vid);if(!f)return;var k=f.v.uid||f.v.by;all[k]=(all[k]||0)+x.mins;if(x.m===MON){mon[k]=(mon[k]||0)+x.mins;tot+=x.mins}});
+  var m=mon[UID]||0,a=all[UID]||0,sh=tot?m/tot:0,pool=st.pool||0,cap=st.cap||0,raw=sh*pool,amt=cap>0?Math.min(raw,cap):raw;
+  el.innerHTML='<div class="grid"><div class="card"><span class="muted">Watch-minutes this month</span><h3>'+Math.round(m)+'</h3></div><div class="card"><span class="muted">Total banked minutes</span><h3>'+Math.round(a)+'</h3></div><div class="card"><span class="muted">Estimated this month</span><h3>₦'+Math.round(amt).toLocaleString()+'</h3></div></div><p class="muted" style="margin-top:12px">This is an estimate. Your share is '+(sh*100).toFixed(1)+'% of all watch time'+(cap>0&&raw>cap?', limited by the monthly maximum':'')+'. Payments start when subscriptions start, and your banked minutes count then.</p>'}).catch(function(){el.textContent="Could not load."})})}
+function vdBind(id){var f0=findVideo(id);if(!DB||!DBV[id]||!(ADMIN||(CREATOR&&f0&&f0.v.uid===UID)))return;var d=document.createElement("div");d.className="row";d.innerHTML='<button class="btn" id="vdb" style="background:none;border:1px solid #c0392b;color:#c0392b">Delete this video</button>';(document.querySelector(".vmain")||$("#app")).appendChild(d);var b=$("#vdb");b.onclick=function(){if(b.getAttribute("data-c")!=="1"){b.setAttribute("data-c","1");b.textContent="Tap again to delete";return}
+ var f=findVideo(id);(ADMIN?DB.doc("videos/"+id).delete():markGone(id)).then(function(){if(f){f.t.videos=f.t.videos.filter(function(v){return v.id!==id});if(!f.t.videos.length)f.c.topics=f.c.topics.filter(function(t){return t!==f.t});location.hash="course-"+f.c.id}}).catch(function(){b.textContent="Could not delete"})}}
+function crLoad(){var el=$("#crs");if(!el)return;DB.collection("creators").get().then(function(s){if(!s.docs.length){el.textContent="No creators yet.";return}
+ el.innerHTML=s.docs.map(function(d){return '<div class="vid"><span>'+esc(d.data().name)+'</span><button data-cr="'+d.id+'" style="background:none;border:1px solid #c0392b;color:#c0392b;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">Remove</button></div>'}).join("");
+ el.querySelectorAll("button").forEach(function(b){b.onclick=function(){if(b.getAttribute("data-c")!=="1"){b.setAttribute("data-c","1");b.textContent="Tap again";return}DB.doc("creators/"+b.getAttribute("data-cr")).delete().then(crLoad)}})}).catch(function(){el.textContent="Could not load."})}
+function hdLoad(){var el=$("#hid");if(!el)return;
+ DB.collection("removed").get().then(function(s){var jobs=[];s.docs.forEach(function(d){var ids=d.data().ids||{};Object.keys(ids).forEach(function(id){if(ids[id])jobs.push(Promise.all([DB.doc("videos/"+id).get(),DB.doc("pastq/"+id).get()]).then(function(r){if(r[0].exists)return{u:d.id,id:id,k:"Video",x:r[0].data()};if(r[1].exists)return{u:d.id,id:id,k:"PDF",x:r[1].data()};return null}))})});return Promise.all(jobs)}).then(function(list){list=list.filter(Boolean);
+  if(!list.length){el.textContent="Nothing hidden.";return}
+  el.innerHTML=list.map(function(h,i){return '<div class="vid"><span>'+h.k+' \u00b7 '+esc(h.x.title)+' \u00b7 by '+esc(h.x.by||"")+'</span><button class="btn" data-hd="'+i+'" style="padding:4px 12px;font-size:13px">Restore</button></div>'}).join("");
+  el.querySelectorAll("button").forEach(function(b){b.onclick=function(){var h=list[+b.getAttribute("data-hd")],ref=DB.doc("removed/"+h.u);ref.get().then(function(s){var ids=(s.data()||{}).ids||{};delete ids[h.id];return ref.set({ids:ids})}).then(function(){REM[h.u]=REM[h.u]||{};delete REM[h.u][h.id];var x=h.x;if(h.k==="Video")addVid(h.id,x);else{x.id=h.id;PDFS.push(x)}hdLoad()})}})
+ }).catch(function(){el.textContent="Could not load."})}
+function pqLoad(){
+ if(!$("#pqp"))return;
+ DB.collection("pastqPending").get().then(function(s){var el=$("#pqp");if(!el)return;if(!s.docs.length){el.textContent="Nothing waiting.";return}
+  el.innerHTML=s.docs.map(function(d){var x=d.data();return '<div class="topic"><h3>'+esc(x.title)+'</h3><p class="muted">'+esc(x.course)+' · by '+esc(x.by||"")+'</p><div class="row"><a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener">Open PDF</a><button class="btn" data-pa="'+d.id+'">Approve</button><button class="btn" data-px="'+d.id+'" style="background:var(--muted)">Reject</button></div></div>'}).join("");
+  el.querySelectorAll("button").forEach(function(b){b.onclick=function(){var ap=b.getAttribute("data-pa"),id=ap||b.getAttribute("data-px"),x=s.docs.filter(function(q){return q.id===id})[0].data();
+   if(ap)DB.doc("pastq/"+id).set(x).then(function(){x.id=id;PDFS.push(x);return DB.doc("pastqPending/"+id).delete()}).then(pqLoad);else DB.doc("pastqPending/"+id).delete().then(pqLoad)}})
+ }).catch(function(){var el=$("#pqp");if(el)el.textContent="Could not load."});
+ DB.collection("reports").get().then(function(s){var el=$("#rep"),all=[];s.docs.forEach(function(d){(d.data().list||[]).forEach(function(r){all.push(r)})});if(!el)return;
+  el.innerHTML=all.length?all.map(function(r){return '<div class="topic"><h3>'+esc(r.title)+'</h3><p class="muted">'+esc(r.course)+'</p><p>'+esc(r.note)+'</p></div>'}).join(""):"No reports."}).catch(function(){})}
+function rpBind(){var cur=null;document.querySelectorAll("[data-dp]").forEach(function(b){b.onclick=function(){var p=PDFS[+b.getAttribute("data-dp")];if(!p)return;if(b.getAttribute("data-c")!=="1"){b.setAttribute("data-c","1");b.textContent="Tap again to delete";return}
+  (ADMIN?DB.doc("pastq/"+p.id).delete():markGone(p.id)).then(function(){PDFS=PDFS.filter(function(q){return q!==p});render()}).catch(function(e){b.textContent="Could not delete: "+((e&&(e.code||e.message))||"error")})}});document.querySelectorAll("[data-rp]").forEach(function(b){b.onclick=function(){cur=PDFS[+b.getAttribute("data-rp")];$("#rpbox").style.display="block";$("#rpt").textContent="Report: "+cur.title;$("#rpr").innerHTML="";$("#rpn").value="";$("#rpm").href="mailto:akunneixva@gmail.com?subject="+encodeURIComponent("ANAcortex past question problem: "+cur.title)+"&body="+encodeURIComponent("Course: "+cur.course+"\nWhat is wrong: ");$("#rpbox").scrollIntoView({behavior:"smooth"})}});
+ var s=$("#rps");if(s)s.onclick=function(){var n=$("#rpn").value.trim(),o=$("#rpr");if(!cur||!n){o.innerHTML='<div class="ok">Please describe the problem.</div>';return}
+  if(!DB||!UID){o.innerHTML='<div class="ok">Please use the Email instead button to send this.</div>';return}
+  var ref=DB.doc("reports/"+UID);ref.get().then(function(x){var l=x.exists?(x.data().list||[]):[];l.push({title:cur.title,course:cur.course,note:n,uid:UID,t:Date.now()});return ref.set({uid:UID,list:l})}).then(function(){o.innerHTML='<div class="ok">Thank you. Your report was sent to the admin.</div>'}).catch(function(){o.innerHTML='<div class="ok">Could not send. Please use the Email instead button.</div>'})}}
+function pastq(){
+ var h='<h1>Past questions</h1><p class="muted">Past question papers and solutions as PDFs, sorted by course. Tap a PDF to open it.</p>';
+ if((ADMIN||CREATOR)&&DB)h+='<div class="topic"><h3>Upload a PDF</h3>'+(ADMIN?'':'<p class="muted">Your upload is checked by the admin before students see it.</p>')+'<label>Course</label><select id="pc">'+DATA.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("")+'</select><label>Title</label><input id="pt" placeholder="e.g. 2024 exam with solutions"><label>Link to the PDF</label><input id="pl" placeholder="https://drive.google.com/..."><p class="muted" style="margin:6px 0 0">Upload the PDF to Google Drive, set sharing to “Anyone with the link”, and paste the link here.</p><div class="row"><button class="btn" id="pu">Upload PDF</button></div><div id="pr"></div></div>';
+ h+=DATA.map(function(c){var rows=PDFS.map(function(p,i){return p.course===c.id?'<div class="vid"><a href="'+esc(p.url)+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;flex:1">📄 '+esc(p.title)+'</a><button data-rp="'+i+'" style="background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">Report a problem</button>'+((ADMIN||(CREATOR&&p.uid===UID))&&p.id?'<button data-dp="'+i+'" style="background:none;border:1px solid #c0392b;color:#c0392b;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;margin-left:6px">Delete</button>':'')+'</div>':""}).join("");return rows?'<h2>'+esc(c.name)+'</h2>'+rows:""}).join("");
+ if(!PDFS.length)h+='<p class="muted">No past questions uploaded yet.</p>';
+ h+='<div id="rpbox" class="topic" style="display:none;margin-top:16px"><h3 id="rpt"></h3><label>What is wrong?</label><input id="rpn" placeholder="e.g. Question 3 solution is wrong"><div class="row"><button class="btn" id="rps">Send report</button><a class="btn" id="rpm" target="_blank" rel="noopener" style="background:var(--muted)">Email instead</a></div><div id="rpr"></div></div>';
+ return h}
+function teach(){
+ if(DB&&!CREATOR&&!ADMIN)return '<h1>Teach a topic</h1><p>Creators join by invite only. Ask the admin for your invite code or link.</p><p><a class="btn" href="#become-creator">I have an invite code</a></p>';
+ return '<h1>Teach a topic</h1><p>Record a video under 20 minutes. If the topic needs more time, record it as Part 1 and Part 2. Upload it to YouTube as <b>unlisted</b> and paste the link here.</p><div id="f"><label>Course</label><select id="fc">'+DATA.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("")+'</select><label>Topic</label><input id="ft" placeholder="e.g. Introduction to control engineering"><label>Video title</label><input id="fv" placeholder="Part 1"><label>Length in minutes</label><input id="fm" type="number" min="1" max="20" placeholder="19"><label>Your name</label><input id="fn" value="'+esc(CNAME)+'"><label>Unlisted YouTube link</label><input id="fy" placeholder="https://youtu.be/..."><div class="row"><button class="btn" id="fs">Submit video</button></div><div id="fr"></div></div>'}
+function about(){
+ return '<h1>About ANAcortex</h1><p>ANAcortex is a student-to-student learning platform. Seniors record short videos on hard course topics, and juniors watch them to understand faster. Creators are paid every month based on how long students watch their videos.</p><p class="muted">Starting at University of Nigeria, Nsukka, with Mechatronics Engineering. More departments and schools later.</p>'}
+
+function setHdr(inn,r){var n=$("#nav");n.className=inn?"":"out";var b=$("#si");b.textContent=inn?"Sign out":"Sign in";b.setAttribute("href",inn?"#":"#signin");b.style.display=(!inn&&r==="signin")?"none":""}
+function render(){
+ if(!READY)return;
+ var r=(location.hash||"#home").slice(1),h;
+ var inn=!!CUR,entry=(r==="home"||r==="signin"||r==="signup"||r==="signup-student"||r==="become-creator"||r.indexOf("join-")===0);
+ if(!inn&&!entry){location.hash="home";return}
+ if(inn&&(r==="home"||r==="signin"||r==="signup"||r==="signup-student")){location.hash="courses";return}
+ setHdr(inn,r);
+ if(r.indexOf("course-")===0)h=course(r.slice(7));
+ else if(r.indexOf("video-")===0)h=video(r.slice(6));
+ else if(r==="past-questions")h=pastq();
+ else if(r==="teach")h=teach();
+ else if(r==="about")h=about();
+ else if(r==="dashboard")h=dash();
+ else if(r.indexOf("join-")===0)h=join(r.slice(5));
+ else if(r==="become-creator")h=join("");
+ else if(r==="request-topic")h=reqTopic();
+ else if(r==="my-earnings")h=earn();
+ else if(r==="courses")h=home();
+ else if(r==="signin")h=signin();
+ else if(r==="signup")h=signup();
+ else if(r==="signup-student")h=signupStu();
+ else h=landing();
+ $("#app").innerHTML=h;window.scrollTo(0,0);
+ var base=r.indexOf("course-")===0||r.indexOf("video-")===0?"courses":r;
+ document.querySelectorAll("#nav a").forEach(function(a){if(a.hasAttribute("data-r"))a.className=a.getAttribute("data-r")===base?"on":""});
+ var q=$("#q");if(q)q.addEventListener("input",function(){var t=document.createElement("div");t.innerHTML=home(q.value);$("#res").innerHTML=t.querySelector("#res").innerHTML});
+ var fs=$("#fs");if(fs)fs.addEventListener("click",submitVideo);stopTick();if(r.indexOf("video-")===0)startTick(r.slice(6));if(r==="dashboard")dashLoad();if(r.indexOf("join-")===0||r==="become-creator")joinBind();if(r==="past-questions"){pdfBind();rpBind()}if(r.indexOf("video-")===0){vxBind(r.slice(6));vdBind(r.slice(6))}if(r==="request-topic")reqBind();if(r==="my-earnings")earnLoad();if(r==="signin"||r==="signup-student")authBind()}
+function submitVideo(){
+ var c=DATA.filter(function(x){return x.id===$("#fc").value})[0],t=$("#ft").value.trim(),vt=$("#fv").value.trim(),m=parseInt($("#fm").value,10),by=$("#fn").value.trim(),y=ytId($("#fy").value);
+ var out=$("#fr");
+ if(!t||!vt||!by||!m||!y){out.innerHTML='<div class="ok">Please fill every box with a valid YouTube link.</div>';return}
+ if(m>20){out.innerHTML='<div class="ok">Videos must be 20 minutes or less. Split it into Part 1 and Part 2.</div>';return}
+ if(DB&&UID){var sid="s"+Date.now();DB.doc("submissions/"+sid).set({course:c.id,topic:t,title:vt,mins:m,by:by,yt:y,uid:UID}).then(function(){out.innerHTML='<div class="ok">Thanks, '+esc(by)+'! Your video was sent to the admin for approval.</div>'}).catch(function(){out.innerHTML='<div class="ok">Could not send. You may need Contributor access.</div>'});return}
+ var topic=c.topics.filter(function(x){return x.name.toLowerCase()===t.toLowerCase()})[0];
+ if(!topic){topic={name:t,videos:[]};c.topics.push(topic)}
+ topic.videos.push({id:"new-"+Date.now(),title:vt,mins:m,by:by,yt:y});
+ out.innerHTML='<div class="ok">Thanks, '+esc(by)+'! Your video was added. In the live version it waits for admin approval first.</div>'}
+var DB=null,UID="",ADMIN=false,CREATOR=false,CNAME="",TK=null,MON=new Date().toISOString().slice(0,7);
+function gone(it){return !!(it&&it.uid&&REM[it.uid]&&REM[it.uid][it.id])}
+function markGone(id){var ref=DB.doc("removed/"+UID);return ref.get().then(function(s){var ids=s.exists?(s.data().ids||{}):{};ids[id]=true;REM[UID]=ids;return ref.set({ids:ids})})}
+function addVid(id,d){var c=DATA.filter(function(x){return x.id===d.course})[0];if(!c||findVideo(id)||gone({id:id,uid:d.uid}))return;var t=c.topics.filter(function(x){return x.name.toLowerCase()===String(d.topic).toLowerCase()})[0];if(!t){t={name:d.topic,videos:[]};c.topics.push(t)}t.videos.push({id:id,title:d.title,mins:d.mins,by:d.by,yt:d.yt,uid:d.uid})}
+var CUR=null,READY=false,BUSY=false,AUTH=null;
+function initDB(){
+ try{firebase.initializeApp(FB);DB=firebase.firestore();AUTH=firebase.auth()}catch(e){READY=true;render();return}
+ AUTH.onAuthStateChanged(function(u){
+  CUR=u||null;UID=u?u.uid:"";ADMIN=!!(u&&u.email===ADMIN_EMAIL&&u.emailVerified);CREATOR=false;CNAME="";
+  var go=function(){READY=true;var dl=$("#dl");if(dl)dl.style.display=ADMIN?"":"none";var el=$("#el");if(el)el.style.display=CREATOR?"":"none";showSv();if(!BUSY)render()};
+  if(!u){go();return}
+  DB.doc("creators/"+u.uid).get().then(function(s){if(s.exists){CREATOR=true;CNAME=s.data().name}}).catch(function(){})
+  .then(function(){return DB.collection("removed").get().then(function(s){s.docs.forEach(function(d){REM[d.id]=d.data().ids||{}})}).catch(function(){})})
+  .then(function(){return Promise.all([
+   DB.collection("pastq").get().then(function(s){PDFS=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;if(!gone(x))PDFS.push(x)})}).catch(function(){}),
+   DB.collection("videos").get().then(function(s){s.docs.forEach(function(d){DBV[d.id]=1;addVid(d.id,d.data())})}).catch(function(){})])})
+  .then(go)})}
+function startTick(vid){if(!DB||!UID)return;var sec=0,base=0,ref=DB.doc("watch/"+MON+"_"+vid+"_"+UID),f=findVideo(vid),cap=f?f.v.mins*3:60;
+ ref.get().then(function(s){if(s.exists)base=s.data().mins||0}).catch(function(){});
+ TK=setInterval(function(){if(document.visibilityState!=="visible")return;sec+=15;if(sec%60===0){ref.set({m:MON,vid:vid,uid:UID,mins:Math.min(cap,Math.round((base+sec/60)*10)/10)}).catch(function(){})}},15000)}
+function stopTick(){if(TK){clearInterval(TK);TK=null}}
+function join(code){code=code||"";
+ if(CREATOR)return '<h1>You’re already a creator</h1><p><a class="btn" href="#teach">Add a video</a></p>';
+ var acct=CUR?'':'<p class="muted" style="margin:14px 0 8px">Create your account</p>'+gbtn()+'<p class="muted" style="text-align:center;margin:12px 0">or use your email</p><label>Email</label><input id="ae" type="email"><label>Password</label><input id="ap" type="password">';
+ return '<a class="crumb" href="#home">← Back</a><h1>Sign up as a creator</h1><p>Enter the invite code the admin gave you and your name, then create your account. The admin will confirm your request.</p><div class="topic narrow"><label>Invite code</label><input id="jc" value="'+esc(code)+'" placeholder="Paste your invite code"><label>Your name</label><input id="jn">'+acct+'<div class="row"><button class="btn" id="jb">Join as creator</button></div><div id="jr"></div></div>'}
+function joinBind(){var b=$("#jb");if(!b)return;
+ var run=function(how){var n=$("#jn").value.trim(),code=$("#jc").value.trim().toLowerCase(),o=$("#jr");if(!n||!code){o.innerHTML='<div class="ok">Please enter the invite code and your name.</div>';return}
+  BUSY=true;
+  var step;if(CUR)step=Promise.resolve(CUR);else if(how==="g")step=googleIn().then(function(c){return c.user});else{var em=$("#ae").value.trim(),pw=$("#ap").value;step=(!em||!pw)?Promise.reject({code:"x",message:"Please enter your email and password."}):AUTH.createUserWithEmailAndPassword(em,pw).then(function(c){return c.user.updateProfile({displayName:n}).then(function(){return c.user})})}
+  step.then(function(u){return DB.doc("requests/"+u.uid).set({name:n,code:code,uid:u.uid})}).then(function(){BUSY=false;var o2=$("#jr");if(o2){o2.innerHTML='<div class="ok">Request sent. The admin will confirm you soon. You can use the site as a student meanwhile.</div><div class="row"><button class="btn" id="jgo">Continue to the site</button></div>';$("#jgo").onclick=enterSite}}).catch(function(e){BUSY=false;var o2=$("#jr");if(o2)o2.innerHTML='<div class="ok">'+esc(e&&e.code==="x"?e.message:authMsg(e))+'</div>'})};
+ b.onclick=function(){run("e")};var g=$("#agg");if(g)g.onclick=function(){run("g")}}
+function reqLoad(){
+ if(!$("#inv"))return;
+ $("#inv").onclick=function(){var c=Math.random().toString(36).slice(2,10);DB.doc("invites/"+c).set({t:Date.now(),used:false}).then(function(){var u=location.origin+location.pathname+"#join-"+c;$("#invo").innerHTML='<div class="ok">Send this link to one creator. It works once.<br><b style="word-break:break-all">'+esc(u)+'</b><br>Or give them this code: <b>'+c+'</b></div>'})};
+ Promise.all([DB.collection("requests").get(),DB.collection("invites").get()]).then(function(a){var inv={};a[1].docs.forEach(function(d){inv[d.id]=d.data()});var el=$("#reqs");if(!el)return;
+  if(!a[0].docs.length){el.textContent="Nobody waiting.";return}
+  el.innerHTML=a[0].docs.map(function(d){var x=d.data(),ok=inv[x.code]&&!inv[x.code].used;return '<div class="topic"><h3>'+esc(x.name)+'</h3><p class="muted">'+(ok?"Valid invite link":"Invite link invalid or already used")+'</p><div class="row">'+(ok?'<button class="btn" data-ra="'+d.id+'">Approve creator</button>':'')+'<button class="btn" data-rx="'+d.id+'" style="background:var(--muted)">Reject</button></div></div>'}).join("");
+  el.querySelectorAll("button").forEach(function(b){b.onclick=function(){var ap=b.getAttribute("data-ra"),id=ap||b.getAttribute("data-rx"),x=a[0].docs.filter(function(q){return q.id===id})[0].data();
+   if(ap)DB.doc("creators/"+id).set({name:x.name,code:x.code}).then(function(){return DB.doc("invites/"+x.code).update({used:true,by:id})}).then(function(){return DB.doc("requests/"+id).delete()}).then(reqLoad);else DB.doc("requests/"+id).delete().then(reqLoad)}})
+ }).catch(function(){var el=$("#reqs");if(el)el.textContent="Could not load."})}
+function dash(){
+ if(!DB)return '<h1>Dashboard</h1><p class="muted">The dashboard needs the database, which works for the site owner and invited editors.</p>';
+ if(!ADMIN)return '<h1>Dashboard</h1><p class="muted">This page is for the site admin.</p>';
+ return '<h1>Admin dashboard</h1><h2>Most requested courses</h2><div id="trq" class="muted">Loading…</div><h2>Creators</h2><div id="crs" class="muted">Loading…</div><h2>Creator invites</h2><div class="row"><button class="btn" id="inv">Create invite link</button></div><div id="invo"></div><h2>Creators waiting for approval</h2><div id="reqs" class="muted">Loading…</div><h2>Past questions waiting for approval</h2><div id="pqp" class="muted">Loading…</div><h2>Reported problems</h2><div id="rep" class="muted">Loading…</div><h2>Hidden by creators</h2><div id="hid" class="muted">Loading…</div><h2>Videos waiting for approval</h2><div id="pend" class="muted">Loading…</div><h2>Monthly payout ('+MON+')</h2><label>Payout pool (₦)</label><input id="pool" type="number" value="10000"><label>Maximum per creator per month (₦)</label><input id="cap" type="number" value="5000"><p class="muted">Calculated automatically from watch time. Change the numbers and it updates.</p><div id="pay" class="muted">Calculating…</div>'}
+function dashLoad(){
+ if(!DB||!ADMIN)return;
+ reqLoad();pqLoad();crLoad();hdLoad();tqLoad();
+ DB.collection("submissions").get().then(function(s){var p=$("#pend");if(!p)return;if(!s.docs.length){p.textContent="Nothing waiting.";return}
+  p.innerHTML=s.docs.map(function(d){var x=d.data();return '<div class="topic"><h3>'+esc(x.title)+' · '+esc(x.topic)+'</h3><p class="muted">'+esc(x.course)+' · '+esc(String(x.mins))+' min · by '+esc(x.by)+'</p><div class="row"><button class="btn" data-a="'+d.id+'">Approve</button><button class="btn" data-x="'+d.id+'" style="background:var(--muted)">Reject</button></div></div>'}).join("");
+  p.querySelectorAll("button").forEach(function(b){b.onclick=function(){var ap=b.getAttribute("data-a"),id=ap||b.getAttribute("data-x"),x=s.docs.filter(function(q){return q.id===id})[0].data();
+   if(ap){DB.doc("videos/"+id).set(x).then(function(){DBV[id]=1;addVid(id,x);return DB.doc("submissions/"+id).delete()}).then(dashLoad)}else DB.doc("submissions/"+id).delete().then(dashLoad)}})
+ }).catch(function(){var p=$("#pend");if(p)p.textContent="Could not load."});
+ var P=$("#pool"),C=$("#cap");DB.doc("settings/payout").get().then(function(x){if(x.exists){P.value=x.data().pool;C.value=x.data().cap}}).catch(function(){}).then(function(){calc();var tm,ch=function(){calc();clearTimeout(tm);tm=setTimeout(function(){DB.doc("settings/payout").set({pool:parseFloat(P.value)||0,cap:parseFloat(C.value)||0}).catch(function(){})},800)};P.oninput=ch;C.oninput=ch})}
+function calc(){
+ var pool=parseFloat($("#pool").value)||0,cap=parseFloat($("#cap").value)||0;
+ DB.collection("watch").where("m","==",MON).get().then(function(s){var by={},nm={},tot=0;
+  s.docs.forEach(function(d){var x=d.data(),f=findVideo(x.vid);if(!f)return;var k=f.v.uid||f.v.by;nm[k]=f.v.by;by[k]=(by[k]||0)+x.mins;tot+=x.mins});
+  if(!tot){$("#pay").innerHTML='<p class="muted">No watch time recorded this month.</p>';return}
+  var paid=0,rows=Object.keys(by).map(function(n){var sh=by[n]/tot,raw=sh*pool,amt=cap>0?Math.min(raw,cap):raw;paid+=amt;return '<div class="vid"><span>'+esc(nm[n])+' · '+Math.round(by[n])+' min · '+(sh*100).toFixed(1)+'%'+(amt<raw?' · capped':'')+'</span><b>₦'+Math.round(amt).toLocaleString()+'</b></div>'}).join("");
+  $("#pay").innerHTML='<p class="muted">Total: '+Math.round(tot)+' watch-minutes</p>'+rows+'<p class="muted">Paid to creators: ₦'+Math.round(paid).toLocaleString()+' · Kept by ANAcortex: ₦'+Math.round(pool-paid).toLocaleString()+'</p>'})}
+function hideSplash(){var s=$("#splash");if(!s||s.className=="out")return;s.className="out";setTimeout(function(){s.style.display="none"},700)}
+$("#splash").addEventListener("click",hideSplash);
+function applyTheme(t){if(t)document.documentElement.setAttribute("data-theme",t)}
+applyTheme(ls("ana-theme"));
+$("#si").onclick=function(e){if(CUR){e.preventDefault();AUTH.signOut()}};
+$("#sv").onclick=function(e){e.preventDefault();setStu(!STU)};$("#sx").onclick=function(e){e.preventDefault();setStu(false)};
+$("#tg").onclick=function(e){e.preventDefault();var cur=document.documentElement.getAttribute("data-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=cur==="dark"?"light":"dark";applyTheme(n);ls("ana-theme",n)};
+setTimeout(hideSplash,2800);
+initDB();
+window.addEventListener("hashchange",render);
+var DEF=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DEF=e;var b=document.createElement("a");b.href="#";b.textContent="Install app";b.onclick=function(ev){ev.preventDefault();DEF.prompt();b.remove()};$("#nav").appendChild(b)});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>
