@@ -63,7 +63,7 @@ input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-ra
 img,svg,iframe{max-width:100%}
 @media (min-width:700px){header{padding:12px 28px}main{padding:28px 28px 64px}h1{font-size:32px}h2{font-size:20px}.hero{padding:32px}.hero p{font-size:17px;max-width:560px}nav a{font-size:15px;padding:7px 14px}}
 @media (min-width:1024px){.bar,main{max-width:1120px}.grid{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:40px}.topic{padding:18px}}
-@media (max-width:480px){nav{margin-left:0;width:100%}nav a{flex:1;text-align:center;padding:8px 4px}.btn{width:100%;text-align:center}.row{flex-direction:column}}
+@media (max-width:480px){.btn{width:100%;text-align:center}.row{flex-direction:column}}
 
 .rule{background-color:#fff;background-image:repeating-linear-gradient(transparent 0 15px,#d5e3de 15px 16px)}
 .lhero{display:grid;gap:20px;align-items:center;padding:8px 0 28px;text-align:center}
@@ -156,30 +156,39 @@ input,select{border-radius:10px;padding:11px 13px;background:var(--surface)}
 .gb{display:flex;align-items:center;justify-content:center;gap:10px}
 .gb{display:inline-flex;align-items:center;justify-content:center;gap:10px}
 
-/* ---- header v3: clean two-row mobile header ---- */
-nav{display:contents}
-nav .links{order:3;flex:1 0 100%;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 0}
-nav .links::-webkit-scrollbar{display:none}
-nav .links a{flex:0 0 auto;white-space:nowrap;padding:8px 14px;border-radius:999px;font-size:15px}
-nav .acts{order:2;margin-left:auto;display:flex;align-items:center;gap:8px}
-nav .acts a{flex:0 0 auto;white-space:nowrap}
-nav.out .links{display:none}
+/* ---- header v4: everything inside the burger on phones ---- */
+html,body{overflow-x:hidden}
+header .bar{flex-wrap:nowrap;justify-content:space-between}
+nav{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:nowrap}
+nav .menu{display:flex;align-items:center;gap:6px}
+nav .links{display:flex;gap:2px}
+nav .links a{flex:0 0 auto;white-space:nowrap;padding:8px 14px;border-radius:999px;font-size:15px;text-align:left}
+nav .macts{display:flex;align-items:center;gap:8px;margin-left:10px}
+nav .macts a{flex:0 0 auto;white-space:nowrap}
+nav .btn{width:auto}
 #tg,#sv{width:38px;height:38px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:18px;border:1px solid var(--line);color:var(--text)}
 #si{padding:8px 16px!important;font-size:14px!important;border-radius:999px}
 .inst{border:1px solid var(--brand);color:var(--brand)!important;border-radius:999px;padding:7px 14px;font-size:14px}
-.brand{order:1}
-@media (min-width:900px){nav{display:flex;align-items:center;gap:6px;margin-left:auto}nav .links{order:0;flex:0 1 auto;margin:0;padding:0;overflow:visible}nav .acts{order:0;margin-left:10px}}
-
-/* ---- burger menu on phones ---- */
-#bg{display:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--text);align-items:center;justify-content:center;cursor:pointer;padding:0}
+#bg{display:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto}
 #bg .x{display:none}
 nav.open #bg .m{display:none}
 nav.open #bg .x{display:block}
+nav.out .links{display:none}
 @media (max-width:899px){
  nav:not(.out) #bg{display:inline-flex}
- nav .links{display:none;position:absolute;left:0;right:0;top:100%;flex:none;flex-direction:column;gap:2px;margin:0;padding:8px 14px 14px;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 14px 24px -14px rgba(0,0,0,.35);overflow:visible}
- nav.open .links{display:flex}
- nav .links a{display:block;width:100%;padding:13px 14px;border-radius:12px;font-size:16px}
+ nav:not(.out) .menu{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 16px 28px -14px rgba(0,0,0,.45);padding:8px 14px 14px;max-height:calc(100vh - 80px);overflow-y:auto}
+ nav.open .menu{display:flex}
+ nav:not(.out) .links{flex-direction:column;gap:2px}
+ nav:not(.out) .links a{display:block;width:100%;padding:13px 14px;border-radius:12px;font-size:16px}
+ nav:not(.out) .macts{flex-direction:column;align-items:stretch;gap:4px;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+ #nav:not(.out) .macts a{display:flex!important;align-items:center;justify-content:flex-start;gap:12px;width:100%!important;height:auto!important;padding:13px 14px!important;border-radius:12px!important;border:0!important;font-size:16px!important;font-weight:500;color:var(--text);background:none!important;text-align:left}
+ #nav:not(.out) .macts a:hover{background:var(--soft)!important;color:var(--text)}
+ #nav:not(.out) #sv{order:1}
+ #nav:not(.out) #tg{order:2}
+ #nav:not(.out) .inst{order:3}
+ #nav:not(.out) #si{order:9;color:#d4533f!important}
+ #nav:not(.out) #tg::after{content:"Switch light or dark mode"}
+ #nav:not(.out) #sv::after{content:"Student view"}
 }
 </style>
 <link rel="manifest" href="manifest.json">
@@ -195,7 +204,7 @@ nav.open #bg .x{display:block}
 <div id="splash" role="presentation"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#0F6E56"/><path d="M18 36 Q50 22 82 36" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-linecap="round"/><path d="M18 64 Q50 78 82 64" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-linecap="round"/><text x="50" y="59" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">ANA</text></svg><div class="w">ana<b>cortex</b></div><div class="t">Learn from students who just passed it</div><div class="bar2"><i></i></div></div>
 <header><div class="bar">
 <a class="brand" href="#home"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#0F6E56"/><path d="M18 36 Q50 22 82 36" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-linecap="round"/><path d="M18 64 Q50 78 82 64" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-linecap="round"/><text x="50" y="59" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">ANA</text></svg><span>ana<b>cortex</b></span></a>
-<nav id="nav" class="out"><div class="links"><a href="#courses" data-r="courses">Courses</a><a href="#past-questions" data-r="past-questions">Past questions</a><a href="#teach" data-r="teach">Teach</a><a href="#dashboard" data-r="dashboard" id="dl" style="display:none">Dashboard</a><a href="#my-earnings" data-r="my-earnings" id="el" style="display:none">My earnings</a><a href="#about" data-r="about">About</a></div><div class="acts"><a href="#signin" id="si" class="btn keep" style="padding:6px 14px;font-size:14px">Sign in</a><a href="#" id="sv" title="Preview as a student" aria-label="Preview as a student" style="display:none">👁</a><a href="#" id="tg" class="keep" aria-label="Switch light or dark mode">◐</a><button id="bg" type="button" aria-label="Open menu" aria-expanded="false"><svg class="m" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></nav>
+<nav id="nav" class="out"><div class="menu"><div class="links"><a href="#courses" data-r="courses">Courses</a><a href="#past-questions" data-r="past-questions">Past questions</a><a href="#teach" data-r="teach">Teach</a><a href="#dashboard" data-r="dashboard" id="dl" style="display:none">Dashboard</a><a href="#my-earnings" data-r="my-earnings" id="el" style="display:none">My earnings</a><a href="#about" data-r="about">About</a></div><div class="macts"><a href="#signin" id="si" class="btn keep" style="padding:6px 14px;font-size:14px">Sign in</a><a href="#" id="sv" title="Preview as a student" aria-label="Preview as a student" style="display:none">👁</a><a href="#" id="tg" class="keep" aria-label="Switch light or dark mode">◐</a></div></div><button id="bg" type="button" aria-label="Open menu" aria-expanded="false"><svg class="m" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></nav>
 </div></header>
 <div id="sbn" style="display:none;background:var(--soft);color:var(--brand);padding:8px 16px;text-align:center;font-size:14px">Student view is on: you see what a student sees. <a href="#" id="sx" style="color:var(--brand);font-weight:600">Exit</a></div>
 <main id="app"><p class="muted">Loading…</p></main>
@@ -437,12 +446,12 @@ $("#si").onclick=function(e){if(CUR){e.preventDefault();AUTH.signOut()}};
 $("#sv").onclick=function(e){e.preventDefault();setStu(!STU)};$("#sx").onclick=function(e){e.preventDefault();setStu(false)};
 $("#tg").onclick=function(e){e.preventDefault();var cur=document.documentElement.getAttribute("data-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=cur==="dark"?"light":"dark";applyTheme(n);ls("ana-theme",n)};
 $("#bg").onclick=function(e){e.stopPropagation();var n=$("#nav");n.classList.toggle("open");$("#bg").setAttribute("aria-expanded",n.classList.contains("open")?"true":"false")};
-$("#nav .links").addEventListener("click",function(){$("#nav").classList.remove("open")});
+$("#nav .menu").addEventListener("click",function(){$("#nav").classList.remove("open")});
 document.addEventListener("click",function(e){var n=$("#nav");if(n.classList.contains("open")&&!n.contains(e.target))n.classList.remove("open")});
 setTimeout(hideSplash,2800);
 initDB();
 window.addEventListener("hashchange",render);
-var DEF=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DEF=e;var b=document.createElement("a");b.href="#";b.textContent="Install app";b.onclick=function(ev){ev.preventDefault();DEF.prompt();b.remove()};b.className="inst";var ac=$("#nav .acts");ac.insertBefore(b,$("#bg"))});
+var DEF=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DEF=e;var b=document.createElement("a");b.href="#";b.textContent="Install app";b.onclick=function(ev){ev.preventDefault();DEF.prompt();b.remove()};b.className="inst";$("#nav .macts").appendChild(b)});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
